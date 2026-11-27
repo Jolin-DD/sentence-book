@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的口语句子本</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f6f7f9;
+            color: #222;
+            padding-bottom: 90px;
+        }
+        header {
+            background: #fff;
+            padding: 16px;
+            box-shadow: 0 1px 4px #00000012;
+            position: sticky;
+            top:0;
+            z-index: 10;
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom:12px;
+        }
+        .header-title {
+            font-size:20px;
+            font-weight:600;
+        }
+        .nav-tab {
+            display:flex;
+            gap:8px;
+        }
+        .nav-tab button {
+            border:none;
+            background:#f0f2f5;
+            padding:8px 14px;
+            border-radius:20px;
+            font-size:14px;
+            cursor:pointer;
+        }
+        .nav-tab button.active {
+            background:#2563eb;
+            color:#fff;
+        }
+        .badge {
+            background:#ef4444;
+            color:#fff;
+            font-size:11px;
+            padding:2px 6px;
+            border-radius:10px;
+            margin-left:4px;
+        }
+        .container {
+            padding:16px;
+        }
+        .card {
+            background:#fff;
+            border-radius:14px;
+            padding:16px;
+            margin-bottom:14px;
+            box-shadow:0 1px 3px #00000010;
+        }
+        .group-item {
+            display:flex;
+            justify-content: space-between;
+            align-items:center;
+            padding:14px 0;
+            border-bottom:1px solid #eee;
+            cursor:pointer;
+        }
+        .group-item:last-child {
+            border-bottom:none;
+        }
+        .group-name {
+            font-size:17px;
+            font-weight:500;
+        }
+        .group-info {
+            color:#777;
+            font-size:13px;
+            margin-top:4px;
+        }
+        .group-count {
+            color:#777;
+            font-size:14px;
+        }
+        .btn-row {
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+            margin:12px 0;
+        }
+        button {
+            padding:9px 14px;
+            border-radius:8px;
+            border:none;
+            cursor:pointer;
+            font-size:14px;
+        }
+        .btn-blue {
+            background:#2563eb;
+            color:#fff;
+        }
+        .btn-gray {
+            background:#e5e7eb;
+        }
+        .btn-red {
+            background:#fecdd3;
+            color:#be123c;
+        }
+        .word-item {
+            padding:14px 0;
+            border-bottom:1px solid #eee;
+            cursor:pointer;
+        }
+        .word-item:last-child{
+            border-bottom:none;
+        }
+        .word-en {
+            font-size:20px;
+            font-weight:500;
+            display:flex;
+            align-items:center;
+            gap:8px;
+        }
+        .phonetic {
+            color:#666;
+            font-size:15px;
+        }
+        .word-cn {
+            margin-top:6px;
+            color:#444;
+            font-size:16px;
+        }
+        .masked {
+            background:#ddd;
+            color:transparent;
+            border-radius:4px;
+            user-select:none;
+        }
+        .speak-btn {
+            background:none;
+            border:none;
+            color:#2563eb;
+            font-size:20px;
+            padding:0 6px;
+            cursor:pointer;
+        }
+        .back-bar {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            margin-bottom:14px;
+        }
+        .back-bar button {
+            background:none;
+            border:none;
+            color:#2563eb;
+            font-size:16px;
+            padding:0;
+        }
+        .input-wrap {
+            margin:10px 0;
+        }
+        input, textarea, select {
+            width:100%;
+            border:1px solid #ddd;
+            border-radius:8px;
+            padding:10px;
+            font-size:15px;
+        }
+        textarea {
+            min-height:140px;
+        }
+        .tip {
+            color:#777;
+            font-size:13px;
+            margin:6px 0;
+        }
+        .hide-page {
+            display:none;
+        }
+        .search-result-item {
+            padding:12px 0;
+            border-bottom:1px solid #eee;
+        }
+        .review-date {
+            color:#2563eb;
+            font-size:13px;
+        }
+        @media print {
+            body {background:#fff;}
+            button, .speak-btn {display:none;}
+            .masked {background:transparent;color:#222;}
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <div class="header-title">我的口语句子本</div>
+        </div>
+        <div class="nav-tab">
+            <button class="active" data-page="groupList">资料库</button>
+            <button data-page="review">复习<span id="reviewBadge" class="badge"></span></button>
+            <button data-page="search">查单词</button>
+            <button data-page="setting">设置</button>
+        </div>
+    </header>
+    <div class="container">
+        <!-- 单元列表 -->
+        <div id="page-groupList">
+            <div class="card">
+                <div class="btn-row">
+                    <button class="btn-blue" id="createGroup">新建单元</button>
+                    <button class="btn-gray" id="importData">导入句子</button>
+                    <button class="btn-gray" id="exportAll">全部导出JSON</button>
+                </div>
+                <div class="tip">导入格式：英文 | 中文 | 音标，自动清洗序号空行</div>
+            </div>
+            <div class="card" id="groupListWrap"></div>
+        </div>
+
+        <!-- 单元详情 -->
+        <div id="page-groupDetail" class="hide-page">
+            <div class="back-bar">
+                <button id="backToGroup">← 返回单元列表</button>
+                <div style="font-size:18px;font-weight:500;" id="currentGroupName"></div>
+            </div>
+            <div class="card">
+                <div class="btn-row">
+                    <button class="btn-gray" id="maskAllEn">遮挡全部英文</button>
+                    <button class="btn-gray" id="maskAllCn">遮挡全部中文</button>
+                    <button class="btn-blue" id="clearAllMask">取消全部遮挡</button>
+                    <button class="btn-gray" id="addItemToGroup">添加词条</button>
+                </div>
+                <div class="btn-row" style="margin-top:10px;">
+                    <button class="btn-gray" id="setReview">设置复习日期</button>
+                    <button class="btn-red" id="cancelReview">取消复习</button>
+                </div>
+            </div>
+            <div class="card" id="wordListWrap"></div>
+        </div>
+
+        <!-- 复习页 -->
+        <div id="page-review" class="hide-page">
+            <div class="card">
+                <h3 style="margin-bottom:10px">待复习（今日到期）</h3>
+                <div id="reviewToday"></div>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom:10px">已安排复习</h3>
+                <div id="reviewLater"></div>
+            </div>
+        </div>
+
+        <!-- 查词 -->
+        <div id="page-search" class="hide-page">
+            <div class="card">
+                <div class="input-wrap">
+                    <input id="searchInput" placeholder="输入英文单词查询音标、释义">
+                </div>
+                <div class="btn-row">
+                    <button class="btn-blue" id="doSearch">查询</button>
+                </div>
+                <div id="searchResult"></div>
+            </div>
+        </div>
+
+        <!-- 设置页 -->
+        <div id="page-setting" class="hide-page">
+            <div class="card">
+                <h3>语音设置（火山方舟Doubao-TTS）</h3>
+                <div class="input-wrap">
+                    <label>火山方舟API Key</label>
+                    <input id="apiKeyInput" placeholder="sk-xxxxxx" />
+                </div>
+                <div class="tip">前往 ark.volcengine.com 个人实名，开通Doubao语音合成</div>
+                <div class="btn-row">
+                    <button class="btn-blue" id="saveApiKey">保存Key</button>
+                </div>
+                <div class="tip">联网=豆包经典女声；断网自动切换系统英文朗读</div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// 注册PWA ServiceWorker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(e=>console.log("SW注册失败",e));
+}
+
+let groups = JSON.parse(localStorage.getItem("wordGroups")) || [];
+let config = JSON.parse(localStorage.getItem("appConfig")) || {volcKey:""};
+let currentGroupId = null;
+let maskState = {};
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// 页面切换
+$$(".nav-tab button").forEach(btn=>{
+    btn.onclick = ()=>{
+        $$(".nav-tab button").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.page;
+        ["groupList","groupDetail","review","search","setting"].forEach(p=> $(`#page-${p}`).classList.add("hide-page"));
+        $(`#page-${target}`).classList.remove("hide-page");
+        if(target === "review") renderReviewPage();
+        if(target === "setting") $("#apiKeyInput").value = config.volcKey;
+    }
+})
+
+function renderGroupList(){
+    const wrap = $("#groupListWrap");
+    if(groups.length === 0) {
+        wrap.innerHTML = "<div style='padding:20px;text-align:center;color:#777'>暂无单元，点击新建单元开始</div>";
+        return;
+    }
+    wrap.innerHTML = groups.map(g=>`
+        <div class="group-item" data-id="${g.id}">
+            <div>
+                <div class="group-name">${g.name}</div>
+                <div class="group-info">${g.reviewDate ? `复习日：${g.reviewDate}` : "暂未设置复习"}</div>
+                <div class="group-count">${g.list.length} 条词条</div>
+            </div>
+            <div>›</div>
+        </div>
+    `).join("");
+    $$(".group-item").forEach(el=>{
+        el.onclick = ()=>{
+            currentGroupId = el.dataset.id;
+            openGroup(currentGroupId);
+        }
+    })
+    updateReviewBadge();
+}
+
+function openGroup(gid){
+    const g = groups.find(x=>x.id === gid);
+    if(!g) return;
+    $("#currentGroupName").innerText = g.name;
+    $("#page-groupList").classList.add("hide-page");
+    $("#page-groupDetail").classList.remove("hide-page");
+    renderWordList(g);
+}
+
+function renderWordList(group){
+    const wrap = $("#wordListWrap");
+    if(group.list.length === 0){
+        wrap.innerHTML = "<div style='padding:20px;text-align:center;color:#777'>暂无句子，添加或者导入</div>";
+        return;
+    }
+    wrap.innerHTML = group.list.map((item,idx)=>{
+        const key = group.id + "-" + idx;
+        const m = maskState[key] || {en:false,cn:false};
+        return `
+        <div class="word-item" data-key="${key}" data-idx="${idx}">
+            <div class="word-en">
+                <span class="${m.en?'masked':''}">${item.en}</span>
+                ${item.phonetic?`<span class="phonetic">${item.phonetic}</span>`:""}
+                <button class="speak-btn" data-en="${item.en}">🔊</button>
+            </div>
+            <div class="word-cn ${m.cn?'masked':''}">${item.cn}</div>
+        </div>
+        `
+    }).join("");
+    $$(".word-item").forEach(el=>{
+        el.onclick = (e)=>{
+            if(e.target.classList.contains("speak-btn")) return;
+            const k = el.dataset.key;
+            if(!maskState[k]) maskState[k] = {en:false,cn:false};
+            maskState[k].en = !maskState[k].en;
+            maskState[k].cn = !maskState[k].cn;
+            renderWordList(group);
+        }
+    })
+    $$(".speak-btn").forEach(btn=>{
+        btn.onclick = (e)=>{
+            e.stopPropagation();
+            speakText(btn.dataset.en);
+        }
+    })
+}
+
+// 火山方舟TTS + 系统语音兜底
+async function speakText(text){
+    const key = config.volcKey;
+    if(key){
+        try{
+            const resp = await fetch("https://ark.cn-beijing.volces.com/api/v3/audio/speech",{
+                method:"POST",
+                headers:{
+                    "Authorization":`Bearer ${key}`,
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    model:"doubao-tts",
+                    input:text,
+                    voice:"zh_female_doubao",
+                    speed:1.0
+                })
+            })
+            if(resp.ok){
+                const blob = await resp.blob();
+                const audio = new Audio(URL.createObjectURL(blob));
+                audio.play();
+                return;
+            }
+        }catch(err){
+            console.log("火山TTS失败，切换系统语音");
+        }
+    }
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    speechSynthesis.speak(utter);
+}
+
+// 新建单元
+$("#createGroup").onclick = ()=>{
+    const name = prompt("单元名称：");
+    if(!name?.trim()) return;
+    groups.push({
+        id: Date.now().toString(),
+        name: name.trim(),
+        list: [],
+        reviewDate: null
+    });
+    saveData();
+}
+$("#backToGroup").onclick = ()=>{
+    $("#page-groupDetail").classList.add("hide-page");
+    $("#page-groupList").classList.remove("hide-page");
+    currentGroupId = null;
+}
+// 遮挡
+$("#maskAllEn").onclick = ()=>{
+    const g = groups.find(x=>x.id === currentGroupId);
+    g.list.forEach((_,idx)=>{
+        const k = g.id + "-" + idx;
+        if(!maskState[k]) maskState[k]={en:false,cn:false};
+        maskState[k].en = true;
+    })
+    renderWordList(g);
+}
+$("#maskAllCn").onclick = ()=>{
+    const g = groups.find(x=>x.id === currentGroupId);
+    g.list.forEach((_,idx)=>{
+        const k = g.id + "-" + idx;
+        if(!maskState[k]) maskState[k]={en:false,cn:false};
+        maskState[k].cn = true;
+    })
+    renderWordList(g);
+}
+$("#clearAllMask").onclick = ()=>{
+    const g = groups.find(x=>x.id === currentGroupId);
+    g.list.forEach((_,idx)=>{
+        maskState[g.id + "-" + idx] = {en:false,cn:false};
+    })
+    renderWordList(g);
+}
+$("#addItemToGroup").onclick = ()=>{
+    const en = prompt("英文句子：");
+    if(!en?.trim()) return;
+    const cn = prompt("中文翻译：");
+    const phonetic = prompt("音标（可选）：");
+    const g = groups.find(x=>x.id === currentGroupId);
+    g.list.push({en:en.trim(), cn:cn?.trim()||"", phonetic:phonetic?.trim()||""});
+    saveData();
+    renderWordList(g);
+}
+// 导入句子自动清洗序号
+$("#importData").onclick = ()=>{
+    const rawText = prompt("粘贴句子，一行一条：英文 | 中文 | 音标");
+    if(!rawText?.trim()) return;
+    const regClean = /^(\d+[.、]|[①②③④]|•|-)\s*/;
+    const lines = rawText.split("\n");
+    const arr = [];
+    for(let line of lines){
+        const s = line.replace(regClean,"").trim();
+        if(!s) continue;
+        const sp = s.split("|");
+        arr.push({
+            en: (sp[0]||"").trim(),
+            cn: (sp[1]||"").trim(),
+            phonetic: (sp[2]||"").trim()
+        })
+    }
+    if(arr.length === 0) return alert("未识别有效句子");
+    const unitName = prompt("新建单元名字：");
+    if(!unitName?.trim()) return;
+    groups.push({
+        id: Date.now().toString(),
+        name: unitName.trim(),
+        list: arr,
+        reviewDate: null
+    })
+    saveData();
+}
+$("#exportAll").onclick = ()=>{
+    const blob = new Blob([JSON.stringify(groups,null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "句子本备份.json";
+    a.click();
+}
+// 复习
+$("#setReview").onclick = ()=>{
+    const date = prompt("复习日期 YYYY-MM-DD");
+    if(!date) return;
+    const g = groups.find(x=>x.id === currentGroupId);
+    g.reviewDate = date.trim();
+    saveData();
+    openGroup(g.id);
+}
+$("#cancelReview").onclick = ()=>{
+    const g = groups.find(x=>x.id === currentGroupId);
+    g.reviewDate = null;
+    saveData();
+    openGroup(g.id);
+}
+function renderReviewPage(){
+    const today = new Date().toISOString().split("T")[0];
+    const todayList = groups.filter(g=>g.reviewDate === today);
+    const laterList = groups.filter(g=>g.reviewDate && g.reviewDate > today);
+    $("#reviewToday").innerHTML = todayList.length ? todayList.map(g=>`
+        <div class="group-item" data-id="${g.id}">
+            <div>
+                <div class="group-name">${g.name}</div>
+                <div class="review-date">今日复习</div>
+                <div class="group-count">${g.list.length}条</div>
+            </div>
+            <div>›</div>
+        </div>
+    `).join("") : "<div style='padding:12px;color:#777'>暂无今日待复习单元</div>";
+    $("#reviewLater").innerHTML = laterList.length ? laterList.map(g=>`
+        <div class="group-item" data-id="${g.id}">
+            <div>
+                <div class="group-name">${g.name}</div>
+                <div class="review-date">复习：${g.reviewDate}</div>
+                <div class="group-count">${g.list.length}条</div>
+            </div>
+            <div>›</div>
+        </div>
+    `).join("") : "<div style='padding:12px;color:#777'>暂无后续复习安排</div>";
+    $$("#reviewToday .group-item, #reviewLater .group-item").forEach(el=>{
+        el.onclick = ()=>{
+            currentGroupId = el.dataset.id;
+            openGroup(currentGroupId);
+        }
+    })
+}
+function updateReviewBadge(){
+    const today = new Date().toISOString().split("T")[0];
+    const count = groups.filter(g=>g.reviewDate === today).length;
+    $("#reviewBadge").innerText = count>0 ? count : "";
+}
+$("#saveApiKey").onclick = ()=>{
+    config.volcKey = $("#apiKeyInput").value.trim();
+    localStorage.setItem("appConfig", JSON.stringify(config));
+    alert("Key保存成功！");
+}
+// 查单词
+$("#doSearch").onclick = async ()=>{
+    const wd = $("#searchInput").value.trim();
+    if(!wd) return;
+    $("#searchResult").innerHTML = "查询中...";
+    try{
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${wd}`);
+        const data = await res.json();
+        if(data.title){
+            $("#searchResult").innerHTML = "<div style='padding:10px;color:#777'>未查到单词</div>";
+            return;
+        }
+        const item = data[0];
+        const phonetic = item.phonetic || (item.phonetics?.[0]?.text || "");
+        let meanHtml = "";
+        item.meanings.forEach(m=>{
+            meanHtml += `<div style="margin:4px 0;"><b>${m.partOfSpeech}</b>：${m.definitions[0].definition}</div>`
+        })
+        $("#searchResult").innerHTML = `
+            <div class="search-result-item">
+                <div style="font-size:22px">${wd}</div>
+                <div class="phonetic">${phonetic}</div>
+                <div style="margin-top:8px">${meanHtml}</div>
+                <div class="btn-row">
+                    <button class="btn-blue" id="addSearchWord">加入单元</button>
+                </div>
+            </div>
+        `;
+        $("#addSearchWord").onclick = ()=>{
+            const uname = prompt("单元名字：");
+            if(!uname?.trim()) return;
+            let target = groups.find(g=>g.name === uname.trim());
+            if(!target){
+                target = {id:Date.now().toString(), name:uname.trim(), list:[], reviewDate:null};
+                groups.push(target);
+            }
+            target.list.push({en:wd, cn:item.meanings[0].definitions[0].definition, phonetic:phonetic});
+            saveData();
+            alert("添加成功");
+        }
+    }catch(e){
+        $("#searchResult").innerHTML = "查询失败";
+    }
+}
+function saveData(){
+    localStorage.setItem("wordGroups", JSON.stringify(groups));
+    localStorage.setItem("appConfig", JSON.stringify(config));
+    renderGroupList();
+}
+renderGroupList();
+</script>
+</body>
+</html>
